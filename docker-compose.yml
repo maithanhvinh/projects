@@ -1,42 +1,18 @@
 version: "3.9"
 
 services:
-  db:
-    image: postgres:15-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: portal
-      POSTGRES_USER: portal
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U portal"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgresql+asyncpg://portal:${DB_PASSWORD:-changeme}@db:5432/portal
-      ALEMBIC_DATABASE_URL: postgresql+psycopg2://portal:${DB_PASSWORD:-changeme}@db:5432/portal
-      SECRET_KEY: ${SECRET_KEY:-change-me-please-use-a-long-random-string}
-      PORTAL_API_KEY: ${PORTAL_API_KEY:-}
-      JC_API_KEY: ${JC_API_KEY:-}
-      SNIPEIT_BASE_URL: ${SNIPEIT_BASE_URL:-}
-      SNIPEIT_API_KEY: ${SNIPEIT_API_KEY:-}
-      SNIPEIT_JC_FIELD_ID: ${SNIPEIT_JC_FIELD_ID:-0}
     ports:
       - "8000:8000"
-    command: >
-      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - ./data:/app/data        # all state lives here — config, mappings, logs
+    environment:
+      DATA_DIR: /app/data
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
 
   frontend:
     build:
@@ -47,8 +23,3 @@ services:
       - backend
     ports:
       - "3000:80"
-    environment:
-      VITE_API_BASE: ""
-
-volumes:
-  postgres_data:

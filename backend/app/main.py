@@ -1,15 +1,11 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select, update
 
-from .database import AsyncSessionLocal
-from .models.app_config import AppConfig
-from .models.sync_run import SyncRun
+from . import storage
 from .scheduler import start_scheduler
 from .api import sync, devices, logs
 from .api import settings as settings_router
@@ -24,36 +20,17 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Seed default config
-    async with AsyncSessionLocal() as db:
-        await AppConfig.seed_defaults(db)
-
-        # Mark any stale "running" syncs as failed (from a previous crash)
-        await db.execute(
-            update(SyncRun)
-            .where(SyncRun.status == "running")
-            .values(status="failed", finished_at=datetime.now(timezone.utc))
-        )
-        await db.commit()
-
-        interval = int(await AppConfig.get(db, "sync_interval_minutes", "60"))
-
-    # Start background sync scheduler
+    cfg = await storage.read_config()
+    interval = int(cfg.get("sync_interval_minutes") or 60)
     scheduler = start_scheduler(interval_minutes=interval)
-
-    # Shared lock to prevent concurrent syncs
     app.state.sync_lock = asyncio.Lock()
-
-    logger.info("JC-Snipe portal ready")
+    logger.info(f"JC-Snipe portal ready — data: {storage.DATA_DIR.resolve()}")
     yield
-
     scheduler.shutdown(wait=False)
-    logger.info("Scheduler stopped")
 
 
 app = FastAPI(
     title="JumpCloud ↔ Snipe-IT Sync Portal",
-    description="Synchronises JumpCloud devices with Snipe-IT assets",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -74,4 +51,4 @@ app.include_router(settings_router.router, prefix="/api/settings", tags=["settin
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "jc-snipeit-portal"}
+    return {"status": "ok"}

@@ -24,18 +24,14 @@ class JumpCloudClient:
             return r.json()
 
     async def list_all_systems(self) -> list[dict]:
-        """Paginate through all JumpCloud systems."""
+        """Paginate through all JumpCloud systems via v1 API."""
         systems, skip, limit = [], 0, 100
-        fields = (
-            "id,displayName,hostname,serialNumber,os,active,agentVersion,"
-            "arch,created,lastContact,organization"
-        )
         while True:
             data = await self._get(
-                f"{BASE_V2}/systems",
-                params={"limit": limit, "skip": skip, "fields": fields},
+                f"{BASE_V1}/systems",
+                params={"limit": limit, "skip": skip},
             )
-            batch = data if isinstance(data, list) else data.get("results", [])
+            batch = data.get("results", [])
             systems.extend(batch)
             logger.debug(f"Fetched {len(batch)} systems (skip={skip})")
             if len(batch) < limit:
@@ -64,7 +60,9 @@ class JumpCloudClient:
             )
             batch = data.get("results", [])
             for u in batch:
-                users[u["id"]] = u
+                uid = u.get("id") or u.get("_id")
+                if uid:
+                    users[uid] = u
             if len(batch) < limit:
                 break
             skip += limit
@@ -74,7 +72,7 @@ class JumpCloudClient:
     async def ping(self) -> bool:
         """Quick connectivity check."""
         try:
-            data = await self._get(f"{BASE_V2}/systems", params={"limit": 1})
+            await self._get(f"{BASE_V1}/systems", params={"limit": 1})
             return True
         except Exception:
             return False

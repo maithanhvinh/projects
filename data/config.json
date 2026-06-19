@@ -1,0 +1,12 @@
+{
+  "jc_api_key": "jca_qXRNwKuwSUhf2MoLs2fj4V6hFnBcSCkDQwql",
+  "snipeit_base_url": "https://orangelogic.snipe-it.io",
+  "snipeit_api_key": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiNTZjOWUyNTBhOTgzYjdjZTBiMGIyYzQ2ZjQ1Y2U5M2Y2ZTQ0NDBlZTQ4YmRhODZkYmRjYzJmMDUyOTAwY2FiNDRkM2IzNzY1YzBiMjEwMjciLCJpYXQiOjE3NDcxMDk3MjcuMTg0MzA0LCJuYmYiOjE3NDcxMDk3MjcuMTg0MzA5LCJleHAiOjIzNzgyNjE3MjcuMTY4MTA3LCJzdWIiOiI2MTciLCJzY29wZXMiOltdfQ.fkQk_s72brhjxpbHoc_6qLyLztbI7JZn0UsvmGTQkE2gEAEGgsp9UGYN3cnDxIw3f_J23N6C1sp-Tupjfmb4RK0K8wh5gl3lH6mj-K4brYmCviy-yWAvpWEbxPziXSeFEG_51Nt-_VvM01xa3YpOQ4xPLtH6n5Rh1oLgaeYYjvHCTctCV2h-GFP0nIFyN8duvgAxk8jDLaT438P3mOejWD6KjED5c5fYtUhWtsRlx0wibqd8gSFCWuaSUyEld1zphUqQGR6vYEBLp9MjZrJ80_gt8kvE_gRkZIUR5N-m2pOB9wBA5JCZJLXkVhHVpd_WJnio2Un25j9jnCGVGw4cCJU0RfpNLFaeoszB83e8ntXcyMfD9SBZGdX1_MW37YRHmYyW42Pfx-lbDy99_d62YK1NSdOisseJkshp8Cf6gHX2spZ-RB8I9DlTJpY9V-xO6OeJR0hvcNNuZ40kou68LpXh2kWD8Y_3c4sjYsAMSuriQJWhnjIWLpkZl0ysuEcho8gzT0TDMMLK4AfF3ukgJgbjMRKx-i48WfB2wy7cmX2W9ngXlTLCBHHVleDjuZHNL8E8e_Og16hoyxc8xEGTnWO_ekx0_y-pjEWCj8hyx-XvDXsdhn6XoeXIha49iz97LwYMPwbO6y-Lgqm68piOtssUy-xJ_vAaBRx_9zSOs00",
+  "snipeit_jc_field_id": "1",
+  "sync_interval_minutes": "60",
+  "auto_resolve_conflicts": "false",
+  "dry_run_mode": "false",
+  "default_snipeit_status_id": "1",
+  "default_snipeit_model_id": "1",
+  "default_snipeit_category_id": "1"
+}
